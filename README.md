@@ -82,7 +82,7 @@ Three ideas behind these apps:
 - **Errors go back to the model.** A failed tool call or a broken plan becomes a message, so that the model can correct it.
 - **Loops have a limit.** If the rules still do not fit after the last round, the app says so.
 
-The allergen check only compares words. Do not rely on it with a real allergy.
+The allergen check only compares words with a short list, for example cheese and butter for milk. Coconut milk also counts as milk. Do not rely on it with a real allergy.
 
 ## Data
 

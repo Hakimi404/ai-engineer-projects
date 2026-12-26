@@ -13,6 +13,14 @@ from llm import ask, get_client
 
 SCHEMA = """{"menu": [{"day": 1, "dish": "", "ingredients": [""], "calories_per_person": 0, "cost": 0.0}]}"""
 COOK = "You plan simple, cheap dinners. Answer with JSON only."
+# One allergen has many names in a list of ingredients
+ALLERGENS = {
+    "gluten": ["wheat", "flour", "bread", "pasta", "noodle", "spaghetti", "couscous", "barley", "rye", "bulgur"],
+    "milk": ["cheese", "butter", "cream", "yoghurt", "yogurt", "parmesan", "mozzarella", "feta", "dairy"],
+    "nuts": ["almond", "walnut", "hazelnut", "cashew", "pistachio", "pecan"],
+    "fish": ["salmon", "tuna", "cod", "anchov", "trout"],
+    "soy": ["tofu", "edamame", "miso", "tempeh"],
+}
 CRITIC = "You are a strict but fair food critic. Answer with JSON only."
 
 
@@ -28,6 +36,12 @@ def draft(client, params):
         describe(params), SCHEMA), as_json=True)
 
 
+def contains(text, allergen):
+    """"peanuts" must also find "peanut butter", and "milk" must find cheese."""
+    name = allergen.lower()
+    return [word for word in [name.rstrip("s"), *ALLERGENS.get(name, [])] if word in text.lower()]
+
+
 def find_mistakes(plan, params):
     """Return everything that breaks a hard rule."""
     menu = plan.get("menu", [])
@@ -38,10 +52,9 @@ def find_mistakes(plan, params):
     if cost > params["budget"]:
         mistakes.append("The plan costs {0:.2f}, which is over the budget of {1:.2f}".format(cost, params["budget"]))
     for meal in menu:
-        words = " ".join(meal["ingredients"] + [meal["dish"]]).lower()
+        words = " ".join(meal["ingredients"] + [meal["dish"]])
         for allergen in params["allergens"]:
-            # "peanuts" must also find "peanut butter"
-            if allergen.lower().rstrip("s") in words:
+            if contains(words, allergen):
                 mistakes.append("Day {0} contains {1}".format(meal["day"], allergen))
         if abs(meal["calories_per_person"] - params["calories"]) > 0.25 * params["calories"]:
             mistakes.append("Day {0} has {1} kcal, too far from {2}".format(

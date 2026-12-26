@@ -38,6 +38,13 @@ def test_meal_mistakes_are_found(changes, text):
     assert text in find_mistakes(meal(**changes), PARAMS)[0]
 
 
+@pytest.mark.parametrize("allergen, ingredient", [("milk", "Parmesan"), ("gluten", "spaghetti"), ("nuts", "Almonds")])
+def test_other_names_of_an_allergen_are_found(allergen, ingredient):
+    params = {**PARAMS, "allergens": [allergen]}
+    assert find_mistakes(meal(ingredients=[ingredient]), params) == ["Day 1 contains " + allergen]
+    assert find_mistakes(meal(), params) == []
+
+
 def test_planner_repeats_until_the_plan_is_correct():
     client = FakeClient(meal(cost=20), {"suggestions": []}, meal(cost=15), meal(cost=8))
     plan, mistakes = build_plan(client, PARAMS, log=lambda text: None)
