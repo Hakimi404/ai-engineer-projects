@@ -5,6 +5,7 @@ python -m recommender_analysis.analyze
 
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from scipy.stats import chi2_contingency
 
@@ -21,6 +22,20 @@ def summarize(events, by):
     table["ai_roi_percent"] = 100 * table["profit"] / table["ai_cost"]
     table["overall_roi_percent"] = 100 * table["profit"] / (table["ai_cost"] + table["product_cost"])
     return table
+
+
+def profit_difference(events, old, new, rounds=2000, seed=0):
+    """95 % interval for how much more one visit earns with `new` than with `old` (bootstrap).
+
+    The visits are drawn again and again by chance. If the interval contains 0, the winner is not certain.
+    """
+    random = np.random.default_rng(seed)
+
+    def means(version):
+        profit = events.loc[events["version"] == version, "profit"].to_numpy()
+        return np.array([random.choice(profit, len(profit)).mean() for _ in range(rounds)])
+
+    return np.percentile(means(new) - means(old), [2.5, 97.5])
 
 
 def bias_p_value(events, column):
@@ -51,6 +66,9 @@ def main():
     print("\nBy customer segment\n", summarize(events, "segment")[["conversion", "profit"]].round(4))
     print("\nReturn on AI cost in percent\n",
           summarize(events, ["version", "segment"])["ai_roi_percent"].unstack().round(0))
+    for old, new in (("v1.0", "v1.1"), ("v1.1", "v2.0")):
+        print("\nProfit per visit, {1} compared with {0}: between {2:+.3f} and {3:+.3f}".format(
+            old, new, *profit_difference(events, old, new)))
     for version, part in events.groupby("version"):
         for column in ("region", "age_group"):
             for group, rate in unusual_groups(part, column).items():

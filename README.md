@@ -50,6 +50,8 @@ The scripts use a graphics card if there is one. The numbers below come from sin
 
 **Recommender.** Version 2.0 sells the most, but its AI costs are 12 times as high as in version 1.0, so it earns hardly more than version 1.1. It also shows people in the South fewer recommendations (48.7 % instead of 57.3 % on average). This bias was built into the invented data on purpose, and the analysis finds it.
 
+Version 1.1 really earns more per visit than 1.0 (95 % interval: +0.02 to +0.16). Whether 2.0 earns more than 1.1 is open: the interval goes from -0.08 to +0.09.
+
 | Version | Conversion | Profit | Return on AI cost |
 |---|---|---|---|
 | 1.0 | 4.4 % | 11,291 | 5,632 % |
