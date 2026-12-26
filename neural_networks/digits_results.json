@@ -1,0 +1,14 @@
+{
+  "MLP": {
+    "parameters": 235146,
+    "epochs": 5,
+    "train_seconds": 13.9,
+    "test_accuracy": 0.9787
+  },
+  "ResNet18": {
+    "parameters": 11172810,
+    "epochs": 2,
+    "train_seconds": 189.1,
+    "test_accuracy": 0.9904
+  }
+}
