@@ -1,0 +1,25 @@
+{
+  "Same as last hour": {
+    "mae_kw": 0.3813,
+    "rmse_kw": 0.5899
+  },
+  "Same as yesterday": {
+    "mae_kw": 0.5247,
+    "rmse_kw": 0.7775
+  },
+  "RNN": {
+    "mae_kw": 0.3438,
+    "rmse_kw": 0.5048,
+    "train_seconds": 23.9
+  },
+  "GRU": {
+    "mae_kw": 0.3445,
+    "rmse_kw": 0.5055,
+    "train_seconds": 8.5
+  },
+  "LSTM": {
+    "mae_kw": 0.3388,
+    "rmse_kw": 0.5021,
+    "train_seconds": 9.0
+  }
+}
