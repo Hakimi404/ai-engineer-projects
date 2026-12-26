@@ -1,0 +1,17 @@
+torch
+torchvision
+transformers
+datasets
+peft
+codecarbon
+scikit-learn
+pandas
+scipy
+matplotlib
+requests
+streamlit
+pydeck
+openai
+langchain-core
+langchain-google-genai
+pytest
