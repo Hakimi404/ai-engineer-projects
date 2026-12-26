@@ -13,6 +13,7 @@ from llm import ask, get_client
 
 SCHEMA = """{"menu": [{"day": 1, "dish": "", "ingredients": [""], "calories_per_person": 0, "cost": 0.0}]}"""
 COOK = "You plan simple, cheap dinners. Answer with JSON only."
+FIELDS = {"day": int, "dish": str, "ingredients": list, "calories_per_person": (int, float), "cost": (int, float)}
 # One allergen has many names in a list of ingredients
 ALLERGENS = {
     "gluten": ["wheat", "flour", "bread", "pasta", "noodle", "spaghetti", "couscous", "barley", "rye", "bulgur"],
@@ -45,7 +46,11 @@ def contains(text, allergen):
 def find_mistakes(plan, params):
     """Return everything that breaks a hard rule."""
     menu = plan.get("menu", [])
-    mistakes = []
+    mistakes = ["Dinner {0} has no valid {1}".format(number, name)
+                for number, meal in enumerate(menu, 1) for name, kinds in FIELDS.items()
+                if not isinstance(meal.get(name), kinds)]
+    if mistakes:
+        return mistakes    # without all fields the other checks would crash
     if len(menu) != params["days"]:
         mistakes.append("The plan has {0} dinners, but {1} are needed".format(len(menu), params["days"]))
     cost = sum(meal["cost"] for meal in menu)
@@ -111,11 +116,13 @@ def main():
     parser.add_argument("--pantry", nargs="*", default=[])
     params = vars(parser.parse_args())
     plan, mistakes = build_plan(get_client(), params)
+    if mistakes:
+        print("\nCould not fix:", "; ".join(mistakes))
+        if any("has no valid" in mistake for mistake in mistakes):
+            raise SystemExit("The plan is incomplete. Please try again.")
     for meal in plan["menu"]:
         print("Day {day}: {dish} ({calories_per_person} kcal, {cost:.2f})".format(**meal))
     print("\nShopping list:", ", ".join(shopping_list(plan, params["pantry"])))
-    if mistakes:
-        print("\nCould not fix:", "; ".join(mistakes))
 
 
 if __name__ == "__main__":

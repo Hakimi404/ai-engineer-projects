@@ -51,6 +51,12 @@ def test_planner_repeats_until_the_plan_is_correct():
     assert mistakes == [] and plan["menu"][0]["cost"] == 8
 
 
+def test_incomplete_plan_goes_back_to_the_model():
+    client = FakeClient(meal(cost="cheap"), {"suggestions": []}, meal())
+    assert build_plan(client, PARAMS, log=lambda text: None) == (meal(), [])
+    assert "Dinner 1 has no valid cost" in client.requests[-1]["messages"][1]["content"]
+
+
 def test_planner_keeps_a_correct_plan_when_the_new_one_is_worse():
     client = FakeClient(meal(), {"suggestions": ["More spice"]}, meal(cost=99))
     plan, mistakes = build_plan(client, PARAMS, log=lambda text: None)
