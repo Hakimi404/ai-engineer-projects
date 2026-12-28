@@ -7,3 +7,4 @@ data/
 .streamlit/secrets.toml
 emissions.csv
 checkpoints/
+writing_assistant/content/*.old

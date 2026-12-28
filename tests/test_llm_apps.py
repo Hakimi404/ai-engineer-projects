@@ -96,6 +96,26 @@ def test_handbook_tools(tmp_path):
     assert "error" in log[1]["result"]  # The model may not leave the folder
 
 
+def test_handbook_can_undo_a_change_and_a_deletion(tmp_path):
+    book = Handbook(tmp_path)
+    book.write_section("pets", "Dogs are fine.")
+    with pytest.raises(ValueError):
+        book.undo("pets")
+    book.write_section("pets", "No pets.")
+    book.undo("pets")
+    assert book.read_section("pets") == "Dogs are fine."
+    book.undo("pets")
+    assert book.read_section("pets") == "No pets."
+    book.delete_section("pets")
+    assert book.list_sections() == []
+    book.undo("pets")
+    assert book.read_section("pets") == "No pets."
+
+
+def test_every_handbook_function_is_described_for_the_model(tmp_path):
+    assert {t["function"]["name"] for t in TOOLS} == set(Handbook(tmp_path).functions())
+
+
 def test_run_tools_stops_after_too_many_rounds():
     client = FakeClient(*[[call("list_sections")]] * 3)
     with pytest.raises(RuntimeError):
