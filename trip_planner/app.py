@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from llm import get_client  # noqa: E402
 from trip_planner.agent import TripAgent  # noqa: E402
-from trip_planner.places import INTERESTS, search_guide, search_places  # noqa: E402
+from trip_planner.places import INTERESTS, distance_km, search_guide, search_places  # noqa: E402
 
 COLORS = [[31, 119, 180], [214, 90, 30], [44, 140, 80], [150, 80, 170], [190, 60, 90], [90, 90, 90], [150, 130, 30]]
 
@@ -68,6 +68,7 @@ if "plan" in st.session_state:
     with left:
         for day in selected:
             st.subheader("Day {day}: {title}".format(**day))
+            st.caption("At least {0:.1f} km from the first to the last stop".format(distance_km(day["stops"])))
             for stop in day["stops"]:
                 st.markdown("**{name}** ({time})  \n{tip}".format(**stop))
         st.download_button("Save as JSON", json.dumps(plan, indent=2, ensure_ascii=False), "trip.json")

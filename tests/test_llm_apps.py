@@ -7,7 +7,7 @@ from meal_planner.planner import build_plan, contains, find_mistakes, shopping_l
 from recipe_blog.generate import find_problems, generate
 from tests.fakes import FakeClient, call
 from trip_planner.agent import TripAgent
-from trip_planner.places import build_query, read_places, search_text, split_text
+from trip_planner.places import build_query, distance_km, read_places, search_text, split_text
 from writing_assistant.handbook import TOOLS, Handbook
 
 PARAMS = {"people": 2, "days": 1, "calories": 700, "budget": 10, "allergens": ["peanuts"], "pantry": ["Rice"]}
@@ -158,6 +158,13 @@ def test_places_are_read_without_duplicates():
                          {"type": "relation", "id": 3, "tags": {"name": "B"}}]}
     assert [p["id"] for p in read_places(data, "art")] == ["n1"]
     assert "around:500,1,2" in build_query(1, 2, "history", 500, 10)
+
+
+def test_distance_of_a_day():
+    hamburg, berlin = {"lat": 53.55, "lon": 9.99}, {"lat": 52.52, "lon": 13.40}
+    assert distance_km([hamburg, berlin]) == pytest.approx(255, abs=2)
+    assert distance_km([hamburg, berlin, hamburg]) == pytest.approx(2 * distance_km([hamburg, berlin]))
+    assert distance_km([hamburg]) == 0
 
 
 def test_guide_search():

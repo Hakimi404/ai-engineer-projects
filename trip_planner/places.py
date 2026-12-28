@@ -1,5 +1,6 @@
 """Free data for trips: OpenStreetMap places and Wikivoyage guides. No key needed."""
 
+import math
 import time
 
 import requests
@@ -37,6 +38,17 @@ def geocode(city):
     if not found:
         raise ValueError("Unknown place: " + city)
     return float(found[0]["lat"]), float(found[0]["lon"])
+
+
+def distance_km(stops):
+    """Length of a day's route in a straight line from stop to stop. The real way is always longer."""
+    total = 0
+    for a, b in zip(stops, stops[1:]):
+        lat_a, lat_b = math.radians(a["lat"]), math.radians(b["lat"])
+        half = (math.sin((lat_b - lat_a) / 2) ** 2
+                + math.cos(lat_a) * math.cos(lat_b) * math.sin(math.radians(b["lon"] - a["lon"]) / 2) ** 2)
+        total += 2 * 6371 * math.asin(math.sqrt(half))
+    return total
 
 
 def build_query(lat, lon, interest, radius, limit):
