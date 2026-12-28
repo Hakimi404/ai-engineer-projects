@@ -18,17 +18,28 @@ def get_client():
     return OpenAI()
 
 
-def ask(client, system, user, as_json=False, temperature=0.7):
-    """Send one question and return the answer as text, or as a dict with as_json."""
+def ask(client, system, user, as_json=False, temperature=0.7, tries=3):
+    """Send one question and return the answer as text, or as a dict with as_json.
+
+    Small models sometimes return broken JSON. Then the same question is asked again.
+    """
     extra = {"response_format": {"type": "json_object"}} if as_json else {}
-    response = client.chat.completions.create(
-        model=os.environ.get("LLM_MODEL", "gpt-4o-mini"),
-        temperature=temperature,
-        messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
-        **extra,
-    )
-    text = response.choices[0].message.content
-    return json.loads(text) if as_json else text
+    for _ in range(tries):
+        text = client.chat.completions.create(
+            model=os.environ.get("LLM_MODEL", "gpt-4o-mini"),
+            temperature=temperature,
+            messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+            **extra,
+        ).choices[0].message.content
+        if not as_json:
+            return text
+        try:
+            answer = json.loads(text)
+        except (TypeError, ValueError):
+            continue
+        if isinstance(answer, dict):
+            return answer
+    raise RuntimeError("The model did not return valid JSON in {0} tries".format(tries))
 
 
 def run_tools(client, messages, tools, functions, max_rounds=8):

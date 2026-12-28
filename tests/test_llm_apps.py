@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from llm import run_tools
+from llm import ask, run_tools
 from meal_planner.planner import build_plan, contains, find_mistakes, shopping_list
 from recipe_blog.generate import find_problems, generate
 from tests.fakes import FakeClient, call
@@ -16,6 +16,13 @@ PARAMS = {"people": 2, "days": 1, "calories": 700, "budget": 10, "allergens": ["
 def meal(**changes):
     return {"menu": [{"day": 1, "dish": "Fried rice", "ingredients": ["rice", "eggs"],
                       "calories_per_person": 700, "cost": 5.0, **changes}]}
+
+
+def test_broken_json_is_asked_for_again():
+    client = FakeClient('{"menu": [', "[1, 2]", {"menu": []})
+    assert ask(client, "", "", as_json=True) == {"menu": []}
+    with pytest.raises(RuntimeError):
+        ask(FakeClient("no", "no", "no"), "", "", as_json=True)
 
 
 def test_recipe_is_cleaned_and_uses_the_profile():
