@@ -72,8 +72,9 @@ def main():
     for version, part in events.groupby("version"):
         for column in ("region", "age_group"):
             for group, rate in unusual_groups(part, column).items():
-                print("\nBias in {0}: {1} gets recommendations in only {2:.1%} of visits (average {3:.1%})".format(
-                    version, group, rate, part["recommended"].mean()))
+                average = part["recommended"].mean()
+                print("\nPossible bias in {0}: {1} gets recommendations in {2:.1%} of visits, {3} than the average "
+                      "of {4:.1%}".format(version, group, rate, "less" if rate < average else "more", average))
     versions.round(4).to_csv(HERE / "results.csv", lineterminator="\n")
 
 
