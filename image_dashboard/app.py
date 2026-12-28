@@ -8,7 +8,6 @@ import time
 import pandas as pd
 import streamlit as st
 from PIL import Image
-from transformers import pipeline
 
 MODELS = {"ViT": "google/vit-base-patch16-224", "ResNet-50": "microsoft/resnet-50"}
 
@@ -17,6 +16,8 @@ st.set_page_config(page_title="Image classifier", layout="wide")
 
 @st.cache_resource(show_spinner="Loading the model ...")
 def load(name):
+    # Imported here because it takes many seconds, and the page should open at once
+    from transformers import pipeline
     return pipeline("image-classification", model=MODELS[name])
 
 
