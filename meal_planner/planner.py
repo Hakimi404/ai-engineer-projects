@@ -22,6 +22,13 @@ ALLERGENS = {
     "fish": ["salmon", "tuna", "cod", "anchov", "trout"],
     "soy": ["tofu", "edamame", "miso", "tempeh"],
 }
+# These sound like an allergen but do not contain it
+HARMLESS = {
+    "milk": ["coconut milk", "coconut cream", "oat milk", "rice milk", "almond milk", "soy milk", "peanut butter",
+             "almond butter", "cocoa butter", "butternut", "butter bean"],
+    "nuts": ["coconut", "nutmeg", "butternut", "peanut"],
+    "gluten": ["rice noodle", "rice flour", "corn flour", "chickpea flour", "buckwheat"],
+}
 CRITIC = "You are a strict but fair food critic. Answer with JSON only."
 
 
@@ -38,9 +45,11 @@ def draft(client, params):
 
 
 def contains(text, allergen):
-    """"peanuts" must also find "peanut butter", and "milk" must find cheese."""
-    name = allergen.lower()
-    return [word for word in [name.rstrip("s"), *ALLERGENS.get(name, [])] if word in text.lower()]
+    """"peanuts" must also find "peanut butter", and "milk" must find cheese but not coconut milk."""
+    name, text = allergen.lower(), text.lower()
+    for phrase in HARMLESS.get(name, []):
+        text = text.replace(phrase, " ")
+    return [word for word in [name.rstrip("s"), *ALLERGENS.get(name, [])] if word in text]
 
 
 def find_mistakes(plan, params):

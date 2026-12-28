@@ -3,7 +3,7 @@ import json
 import pytest
 
 from llm import run_tools
-from meal_planner.planner import build_plan, find_mistakes, shopping_list
+from meal_planner.planner import build_plan, contains, find_mistakes, shopping_list
 from recipe_blog.generate import find_problems, generate
 from tests.fakes import FakeClient, call
 from trip_planner.agent import TripAgent
@@ -43,6 +43,14 @@ def test_other_names_of_an_allergen_are_found(allergen, ingredient):
     params = {**PARAMS, "allergens": [allergen]}
     assert find_mistakes(meal(ingredients=[ingredient]), params) == ["Day 1 contains " + allergen]
     assert find_mistakes(meal(), params) == []
+
+
+@pytest.mark.parametrize("allergen, ingredient, found", [
+    ("milk", "coconut milk", False), ("milk", "Peanut butter", False), ("milk", "butternut squash", False),
+    ("milk", "coconut milk and butter", True), ("nuts", "nutmeg", False), ("nuts", "coconut", False),
+    ("nuts", "mixed nuts", True), ("gluten", "rice noodles", False), ("gluten", "egg noodles", True)])
+def test_harmless_ingredients_are_allowed(allergen, ingredient, found):
+    assert bool(contains(ingredient, allergen)) is found
 
 
 def test_planner_repeats_until_the_plan_is_correct():
