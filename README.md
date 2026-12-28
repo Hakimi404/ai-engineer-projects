@@ -1,6 +1,6 @@
 # AI engineer projects
 
-Thirteen small projects, from training neural networks to agents that use tools. They are based on the project ideas in Codecademy's career path *AI Engineer*. The code here is written from scratch and does not contain the course's files.
+Thirteen small projects from the career path *AI Engineer* on Codecademy. The first half trains and measures models, the second half builds apps around language models. The project ideas come from the course. The code is written from scratch, and none of the course's files are in here.
 
 [![Tests](https://github.com/Hakimi404/ai-engineer-projects/actions/workflows/tests.yml/badge.svg)](https://github.com/Hakimi404/ai-engineer-projects/actions/workflows/tests.yml)
 
@@ -13,11 +13,11 @@ pip install -r requirements.txt
 pytest
 ```
 
-Run every command below from this folder. Data and models are downloaded on the first run.
+Run all commands from this folder. The first run takes longer, because data and models are downloaded.
 
 ## Machine learning
 
-The scripts use a graphics card if there is one. The numbers below come from single runs on a GeForce GTX 1650, so small differences can be chance.
+A graphics card is used if there is one, but it does not have to be a big one: these numbers come from a GeForce GTX 1650. Every model was trained only once, so do not read too much into small differences.
 
 | Project | Question | Run it |
 |---|---|---|
@@ -31,14 +31,14 @@ The scripts use a graphics card if there is one. The numbers below come from sin
 
 ### Results
 
-**Digits.** The ResNet is better, but it has 47 times as many parameters and needs much longer.
+**Digits.** The ResNet wins by about one percentage point. For that it needs 47 times as many parameters and 13 times as long. For plain digits, the small network is good enough.
 
 | Model | Parameters | Test accuracy | Training |
 |---|---|---|---|
 | MLP | 235,146 | 97.9 % | 5 epochs, 14 s |
 | ResNet18 | 11,172,810 | 99.0 % | 2 epochs, 189 s |
 
-**Power use in the next hour.** All three networks beat both simple guesses. The differences between the networks are small.
+**Power use in the next hour.** A forecast is only worth something if it beats a lazy guess. All three networks do, but "the same as the last hour" is surprisingly hard to beat. Which of the three you take hardly matters.
 
 | Method | Mean error |
 |---|---|
@@ -48,7 +48,7 @@ The scripts use a graphics card if there is one. The numbers below come from sin
 | RNN | 0.344 kW |
 | LSTM | 0.339 kW |
 
-**Recommender.** Version 2.0 sells the most, but its AI costs are 12 times as high as in version 1.0, so it earns hardly more than version 1.1. It also shows people in the South fewer recommendations (48.7 % instead of 57.3 % on average). This bias was built into the invented data on purpose, and the analysis finds it.
+**Recommender.** Version 2.0 sells the most and still earns hardly more than 1.1, because its AI costs are 12 times as high as in version 1.0. It also shows people in the South fewer recommendations (48.7 % instead of 57.3 % on average). The shop data is invented and this bias was put in on purpose, to see if the analysis finds it. It does.
 
 Version 1.1 really earns more per visit than 1.0 (95 % interval: +0.02 to +0.16). Whether 2.0 earns more than 1.1 is open: the interval goes from -0.08 to +0.09.
 
@@ -58,7 +58,7 @@ Version 1.1 really earns more per visit than 1.0 (95 % interval: +0.02 to +0.16)
 | 1.1 | 5.2 % | 13,014 | 2,173 % |
 | 2.0 | 5.8 % | 13,127 | 547 % |
 
-**No results yet:** CLIP, carbon footprint, Frankenstein, banking intent and the LLM benchmark have not been run in full. Their code was only tried with tiny random models. Each script saves its numbers in a `results.json` next to it.
+**Still open:** CLIP, carbon footprint, Frankenstein, banking intent and the LLM benchmark have not been run in full yet, so there are no numbers for them. So far their code was only tried with tiny random models. Each script saves its numbers in a `results.json` next to it.
 
 ## Apps with language models
 
@@ -76,15 +76,16 @@ The image dashboard needs no key. The others need one, set as an environment var
 - `OPENAI_API_KEY`, and optionally `LLM_MODEL`. With `OPENAI_BASE_URL` they also work with other services that use the same API, for example a local Ollama (`http://localhost:11434/v1`).
 - `GOOGLE_API_KEY` for the quiz generator.
 
-**Not tested with a real language model yet:** the tests use prepared answers instead. The map and travel guide lookups of the trip planner were tried out live.
+**These apps have not run with a real language model yet.** The tests use prepared answers instead. Only the map and travel guide lookups of the trip planner were tried out live.
 
-Three ideas behind these apps:
+A language model sounds sure of itself even when it is wrong, so the apps do not simply believe it:
 
-- **Code checks, the model writes.** The meal planner adds up costs and looks for allergens itself, and the trip planner only accepts places that a search really returned.
-- **Errors go back to the model.** A failed tool call or a broken plan becomes a message, so that the model can correct it.
-- **Loops have a limit.** If the rules still do not fit after the last round, the app says so.
+- The meal planner adds up the costs and looks for allergens with normal code. The trip planner only accepts places that a search really returned.
+- If a tool fails, a plan breaks a rule or an answer is not valid JSON, the model gets another try.
+- After a few rounds it is over. Then the app says what is still wrong instead of hiding it.
+- The writing assistant keeps the previous text of every section, so a bad edit can be undone. The recipe blog does not save a page with hidden code in it.
 
-The allergen check only compares words with a short list, for example cheese and butter for milk. Coconut milk also counts as milk. Do not rely on it with a real allergy.
+The allergen check compares words with a short list. It knows that cheese contains milk and that coconut milk does not, but it does not know every food. Do not rely on it with a real allergy.
 
 ## Data
 
