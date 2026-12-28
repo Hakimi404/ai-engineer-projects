@@ -26,7 +26,8 @@ ALLERGENS = {
 HARMLESS = {
     "milk": ["coconut milk", "coconut cream", "oat milk", "rice milk", "almond milk", "soy milk", "peanut butter",
              "almond butter", "cocoa butter", "butternut", "butter bean"],
-    "nuts": ["coconut", "nutmeg", "butternut", "peanut"],
+    # Peanuts are no nuts, but whoever writes "nuts" most likely means both
+    "nuts": ["coconut", "nutmeg", "butternut"],
     "gluten": ["rice noodle", "rice flour", "corn flour", "chickpea flour", "buckwheat"],
 }
 CRITIC = "You are a strict but fair food critic. Answer with JSON only."

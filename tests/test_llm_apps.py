@@ -55,7 +55,7 @@ def test_other_names_of_an_allergen_are_found(allergen, ingredient):
 @pytest.mark.parametrize("allergen, ingredient, found", [
     ("milk", "coconut milk", False), ("milk", "Peanut butter", False), ("milk", "butternut squash", False),
     ("milk", "coconut milk and butter", True), ("nuts", "nutmeg", False), ("nuts", "coconut", False),
-    ("nuts", "mixed nuts", True), ("gluten", "rice noodles", False), ("gluten", "egg noodles", True)])
+    ("nuts", "mixed nuts", True), ("nuts", "peanuts", True), ("gluten", "rice noodles", False), ("gluten", "egg noodles", True)])
 def test_harmless_ingredients_are_allowed(allergen, ingredient, found):
     assert bool(contains(ingredient, allergen)) is found
 
